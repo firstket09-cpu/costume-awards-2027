@@ -5,10 +5,10 @@
 //  ห้ามวาง Service Account key หรือรหัสผ่านในไฟล์นี้
 // ============================================================
 export const firebaseConfig = {
-  apiKey: "PASTE_HERE",
-  authDomain: "PASTE_HERE",
-  projectId: "PASTE_HERE",
-  storageBucket: "PASTE_HERE",
-  messagingSenderId: "PASTE_HERE",
-  appId: "PASTE_HERE"
+  apiKey: "AIzaSyCAMMVyVTDCscQvbAZA1cV0AKHA1ZA-tsg",
+  authDomain: "costume-awards-2027.firebaseapp.com",
+  projectId: "costume-awards-2027",
+  storageBucket: "costume-awards-2027.firebasestorage.app",
+  messagingSenderId: "203738405040",
+  appId: "1:203738405040:web:11008964e906fa46a28375"
 };

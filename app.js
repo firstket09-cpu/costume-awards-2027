@@ -144,7 +144,7 @@ function confetti() {
 function renderResults() {
   const win = cat => {
     const w = rank(counts, cat).filter(r => r.rank === 1 && r.count);
-    return `<div class="winner"><img src="assets/${cat === "teacher" ? "santa" : "elf"}.svg" alt=""><p>${w.length > 1 ? "ผู้ชนะร่วม" : "ผู้ชนะ"}ประเภท${LABEL[cat]}</p><h3>${w.map(r => r.name).join(" และ ") || "ยังไม่มีคะแนน"}</h3>${w.length ? `<p>${w[0].count} คะแนน</p>` : ""}</div>`;
+    return `<div class="winner"><img src="${cat === "teacher" ? "santa" : "elf"}.svg" alt=""><p>${w.length > 1 ? "ผู้ชนะร่วม" : "ผู้ชนะ"}ประเภท${LABEL[cat]}</p><h3>${w.map(r => r.name).join(" และ ") || "ยังไม่มีคะแนน"}</h3>${w.length ? `<p>${w[0].count} คะแนน</p>` : ""}</div>`;
   };
   $("#results").innerHTML = `<div class="winners">${win("teacher")}${win("student")}</div><div class="boards">${board(counts, "teacher")}${board(counts, "student")}</div>`;
 }
