@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isStaff() {
+      return request.auth != null && exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+    function hasRole(roles) {
+      return isStaff() && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.role in roles;
+    }
+    function state() {
+      return get(/databases/$(database)/documents/config/state).data;
+    }
+
+    // สิทธิ์: สร้างได้จาก Firebase Console เท่านั้น
+    match /staff/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // สถานะระบบ: ทุกคนอ่านได้ แก้ได้เฉพาะ admin
+    match /config/state {
+      function valid() {
+        return request.resource.data.keys().hasOnly(['votingOpen', 'announced', 'round', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['votingOpen', 'announced', 'round', 'updatedAt'])
+          && request.resource.data.votingOpen is bool
+          && request.resource.data.announced is bool
+          && request.resource.data.round is int
+          && request.resource.data.updatedAt == request.time
+          && !(request.resource.data.votingOpen && request.resource.data.announced);
+      }
+      allow get: if true;
+      allow create: if hasRole(['admin']) && valid() && request.resource.data.round == 1;
+      allow update: if hasRole(['admin']) && valid()
+        && (request.resource.data.round == resource.data.round
+          || (request.resource.data.round == resource.data.round + 1
+            && !resource.data.votingOpen && !request.resource.data.votingOpen));
+    }
+
+    match /rounds/{round} {
+      function votingNow() {
+        return state().votingOpen == true && round == string(state().round);
+      }
+
+      // บัตรโหวต: สร้างได้ครั้งเดียว แก้หรือลบไม่ได้แม้แต่ admin
+      match /votes/{ballotId} {
+        function validCandidate(category, id) {
+          return (category == 'teacher' && id in ['t01', 't02', 't03', 't04', 't05', 't06', 't07', 't08', 't09', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17', 't18', 't19', 't20', 't21', 't22', 't23'])
+            || (category == 'student' && id in ['s01', 's02', 's03', 's04', 's05', 's06', 's07', 's08', 's09', 's10', 's11', 's12', 's13', 's14', 's15', 's16', 's17', 's18']);
+        }
+        allow get: if hasRole(['admin', 'kiosk']);
+        allow list: if hasRole(['admin']);
+        allow create: if hasRole(['admin', 'kiosk']) && votingNow()
+          && request.resource.data.keys().hasOnly(['candidateId', 'category', 'by', 'at'])
+          && request.resource.data.keys().hasAll(['candidateId', 'category', 'by', 'at'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at == request.time
+          && validCandidate(request.resource.data.category, request.resource.data.candidateId)
+          && getAfter(/databases/$(database)/documents/rounds/$(round)/tallies/$(request.resource.data.candidateId)).data.lastBallot == ballotId;
+        allow update, delete: if false;
+      }
+
+      // คะแนน: เพิ่มได้ทีละ 1 และต้องมาพร้อมบัตรใหม่ 1 ใบในรายการเดียวกัน
+      match /tallies/{candidateId} {
+        function pairedWithNewBallot() {
+          return request.resource.data.keys().hasOnly(['count', 'category', 'lastBallot'])
+            && !exists(/databases/$(database)/documents/rounds/$(round)/votes/$(request.resource.data.lastBallot))
+            && getAfter(/databases/$(database)/documents/rounds/$(round)/votes/$(request.resource.data.lastBallot)).data.candidateId == candidateId
+            && getAfter(/databases/$(database)/documents/rounds/$(round)/votes/$(request.resource.data.lastBallot)).data.category == request.resource.data.category;
+        }
+        allow read: if hasRole(['admin', 'kiosk']) || (state().announced == true && round == string(state().round));
+        allow create: if hasRole(['admin', 'kiosk']) && votingNow() && pairedWithNewBallot()
+          && request.resource.data.count == 1;
+        allow update: if hasRole(['admin', 'kiosk']) && votingNow() && pairedWithNewBallot()
+          && request.resource.data.count == resource.data.count + 1;
+        allow delete: if false;
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a4434">
+<title>Christmas &amp; New Year Festive Costume Awards 2027</title>
+<link rel="icon" href="assets/santa.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="lights" aria-hidden="true"></div>
+<div id="setup" class="notice" hidden>ยังไม่ได้เชื่อม Firebase: กรอกค่าใน <b>firebase-config.js</b> ก่อน จึงจะโหวตได้ (ดู README.md)</div>
+<div id="layout">
+<main>
+  <section id="v-home" class="view home">
+    <h1><span>Christmas &amp; New Year</span> Festive Costume Awards 2027</h1>
+    <p class="tag">Vote for your favorite!</p>
+    <div class="row"><button class="btn big" data-go="vote">เริ่มโหวต</button><button class="btn ghost big" data-go="results">ดูผลคะแนน</button></div>
+    <img class="scene" src="assets/scene.svg" alt="ซานตาคลอส ซานตี้ เอลฟ์ กวางเรนเดียร์ มนุษย์หิมะ และคนแต่งชุดต้นคริสต์มาส ยืนเรียงกันบนหิมะ">
+    <div class="ground">
+      <p class="lead">ผู้เข้าประกวด <b>41 คน</b> แบ่งเป็นคุณครู 23 คน และครูนักศึกษา 18 คน</p>
+      <p>โหวตได้คนละ 1 ครั้ง เลือกได้ 1 คน จากประเภทเดียวเท่านั้น ยืนยันแล้วเปลี่ยนไม่ได้ ผู้ชนะคือคนที่ได้คะแนนสูงสุดของแต่ละประเภท</p>
+      <a href="admin.html">สำหรับผู้ดูแล</a>
+    </div>
+  </section>
+
+  <section id="v-login" class="view narrow" hidden>
+    <img src="assets/elf.svg" alt="" class="mascot">
+    <h2>เปิดเครื่องนี้ให้พร้อมโหวต</h2>
+    <p>ครูเข้าสู่ระบบครั้งเดียว แล้วใช้เครื่องนี้โหวตต่อกันได้ทุกคน</p>
+    <form id="login" class="card form"><label>อีเมล<input name="email" type="email" autocomplete="username" required></label><label>รหัสผ่าน<input name="password" type="password" autocomplete="current-password" required></label><p class="msg" role="alert"></p><button class="btn">เข้าสู่ระบบ</button></form>
+    <button class="link" data-go="home">กลับหน้าแรก</button>
+  </section>
+
+  <section id="v-wait" class="view narrow" hidden><img src="assets/snowman.svg" alt="" class="mascot"><h2 id="wait-t"></h2><p id="wait-p"></p><button class="btn ghost" id="wait-out" hidden>เปลี่ยนบัญชี</button><button class="link" data-go="home">กลับหน้าแรก</button></section>
+
+  <section id="v-cat" class="view" hidden>
+    <h2>อยากโหวตให้ประเภทไหน</h2><p>เลือกได้ประเภทเดียวเท่านั้น</p>
+    <div class="cats">
+      <button data-cat="teacher"><img src="assets/santa.svg" alt=""><span>👩‍🏫 ประเภทคุณครู</span><small>23 คน</small></button>
+      <button data-cat="student"><img src="assets/elf.svg" alt=""><span>🎓 ประเภทครูนักศึกษา</span><small>18 คน</small></button>
+    </div>
+  </section>
+
+  <section id="v-list" class="view" hidden>
+    <div class="listhead"><button class="btn ghost small" id="back">เปลี่ยนประเภท</button><h2 id="list-t"></h2></div>
+    <div id="grid" class="grid"></div>
+    <div class="bar"><p id="picked" aria-live="polite"></p><button class="btn" id="ask" disabled>ยืนยันการโหวต</button></div>
+  </section>
+
+  <section id="v-thanks" class="view narrow" hidden>
+    <img src="assets/santa.svg" alt="" class="mascot jump">
+    <h2>ขอบคุณที่ร่วมโหวต!</h2>
+    <p class="saved">✓ บันทึกคะแนนแล้ว</p><p id="thanks-p"></p>
+    <button class="btn big" id="next">คนต่อไป</button>
+  </section>
+
+  <section id="v-results" class="view" hidden><h2>ผลการประกวด</h2><div id="results"></div><button class="link" data-go="home">กลับหน้าแรก</button></section>
+</main>
+<!-- แถบคะแนนพรางสำหรับครู: เรียงตามลำดับรายชื่อ ไม่ขึ้นชื่อ กดค้างเพื่อดูชื่อ -->
+<button id="strip" hidden aria-label="แถบตรวจสอบสำหรับครู กดค้างเพื่อดูรายละเอียด"></button>
+</div>
+
+<div id="confirm" class="modal" role="dialog" aria-modal="true" aria-labelledby="cf-n" hidden><div class="card">
+  <p>ยืนยันโหวตให้</p><h2 id="cf-n"></h2><p id="cf-c"></p><p class="msg" id="cf-m" role="alert"></p>
+  <div class="row"><button class="btn ghost" id="cf-no">กลับไปเลือกใหม่</button><button class="btn" id="cf-yes" data-focus>ยืนยันโหวต</button></div>
+</div></div>
+<div id="peek" class="modal" role="dialog" aria-modal="true" aria-label="คะแนนสำหรับครู" hidden><div class="card wide"><div id="peek-b"></div><button class="btn" id="peek-x" data-focus>ปิด</button></div></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
